@@ -2,6 +2,7 @@
 import functools
 import http.server
 import pathlib
+import os
 import shutil
 import threading
 from playwright.sync_api import sync_playwright
@@ -12,7 +13,7 @@ server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path=shutil.which("chromium"))
+    b = p.chromium.launch(executable_path=None if os.getenv("CI") else shutil.which("chromium"))
     t = b.new_page(viewport={"width":360,"height":780})
     errors = []
     t.on("pageerror", lambda e: errors.append(str(e)))
