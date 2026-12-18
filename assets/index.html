@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Forge</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #101213;
+      color: #f6f7f5;
+      font: 16px/1.45 system-ui;
+      margin: auto;
+      max-width: 640px;
+      padding: 20px 16px 150px;
+      --lime: #cefa59;
+      overflow-wrap: anywhere;
+      color-scheme: dark;
+    }
+    header,
+    .row,
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      justify-content: space-between;
+    }
+    header {
+      margin: 4px 0 24px;
+    }
+    strong {
+      font: italic 1000 25px Arial;
+      letter-spacing: -1px;
+    }
+    i,
+    b,
+    summary {
+      color: var(--lime);
+    }
+    small,
+    label,
+    p {
+      color: #abb1b2;
+      font-size: 14px;
+    }
+    small {
+      display: block;
+    }
+    button,
+    input,
+    select {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px;
+      background: #2b3032;
+      font: 600 15px system-ui;
+      color: inherit;
+      cursor: pointer;
+      min-width: 0;
+    }
+    input,
+    select,
+    label {
+      width: 100%;
+      display: block;
+      margin: 6px 0;
+    }
+    input {
+      font-size: 16px;
+    }
+    button:active {
+      opacity: 0.6;
+    }
+    .on,
+    .go,
+    article {
+      background: var(--lime);
+      color: #121512;
+    }
+    .go {
+      width: 100%;
+      margin: 12px 0;
+    }
+    section,
+    article,
+    details {
+      border-radius: 20px;
+      padding: 16px;
+      margin: 12px 0;
+      background-color: #1d2022;
+    }
+    article {
+      background-color: var(--lime);
+      position: relative;
+      overflow: hidden;
+      padding: 20px;
+    }
+    article svg {
+      position: absolute;
+      right: -52px;
+      top: -22px;
+      pointer-events: none;
+    }
+    article button {
+      background: #121512;
+      color: white;
+      margin-top: 20px;
+    }
+    article > * {
+      position: relative;
+    }
+    h1 {
+      letter-spacing: -2px;
+      font-size: 38px;
+      margin: 6px 0;
+    }
+    h2 {
+      font-size: 21px;
+      letter-spacing: -0.6px;
+      margin: 24px 0 12px;
+    }
+    h3 {
+      font-size: 16px;
+      margin: 0;
+    }
+    em {
+      font: 700 12px monospace;
+      letter-spacing: 1.5px;
+    }
+    nav,
+    #timer {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 640px;
+      background: #191c1e;
+      padding: 12px;
+      border-top: 1px solid #333;
+      z-index: 3;
+    }
+    nav button {
+      background: none;
+      color: #a4aaac;
+      font-size: 13px;
+      flex: 1;
+      padding: 8px 2px;
+    }
+    nav .on {
+      background: #303928;
+      color: var(--lime);
+    }
+    #timer {
+      bottom: 64px;
+      background: #363e28;
+      text-align: center;
+    }
+    .days button {
+      flex: 1;
+      font-size: 13px;
+      padding: 12px 0;
+    }
+    .num {
+      color: var(--lime);
+      font: bold 15px monospace;
+      padding-right: 8px;
+    }
+    .grow {
+      flex: 1;
+      min-width: 0;
+    }
+    .line {
+      display: grid;
+      grid-template-columns: 24px 1fr 1fr 46px;
+      align-items: center;
+      gap: 8px;
+    }
+    .link {
+      background: none;
+      color: var(--lime);
+      padding: 9px 5px;
+    }
+    .danger {
+      color: #ffa193;
+    }
+    summary {
+      cursor: pointer;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #373c3d;
+    }
+  </style>
+  <header>
+    <strong><i>///</i> FORGE</strong><small id="date"></small>
+  </header>
+  <main></main>
+  <aside id="timer" hidden></aside>
+  <nav></nav>
+  <input
+    hidden
+    style="display: none"
+    type="file"
+    id="file"
+    onchange="this.files[0].text().then(restore);this.value=''"
+  />
+  <script src="app.js"></script>
+</html>
