@@ -263,7 +263,7 @@ function preferences() {
  ${btn("Restore a backup", "window.Device?Device.open():$('#file').click()")}
  <small>Includes routines, goals, history, measurements and any active workout. Restore replaces local records.</small></section>
  <section><h2>Spreadsheet export</h2><p>CSV includes completed sets, notes and measurements. This file is unencrypted.</p>${btn("Export CSV", "download(true)")}</section>
- <details><summary>About Forge · 2.0</summary><p>Offline by design. Exercise photos and instructions from Free Exercise DB. Barlow Condensed by Jeremy Tribby. Gym photography via Unsplash.</p></details>`;
+ <details><summary>About Forge · 2.0.1</summary><p>Offline by design. Exercise photos and instructions from Free Exercise DB. Barlow Condensed by Jeremy Tribby. Gym photography via Unsplash.</p></details>`;
 }
 const encode = (b) => {
   let s = "";

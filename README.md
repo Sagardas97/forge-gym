@@ -23,13 +23,13 @@ Restore validates the archive and asks before replacing existing records. Legacy
 
 ## Build and update
 
-Install JDK 17, zip, Android SDK platform 35 and build-tools 35.0.0. Set ANDROID_HOME and run `bash build.sh`. The result is `build/Forge.apk`. GitHub Actions also builds on push or manual dispatch, runs browser checks and starts the app on an API 35 emulator. Download the Forge-Android artifact from a successful run.
+Install JDK 17, zip, Android SDK platform 35 and build-tools 35.0.0. Set ANDROID_HOME and run `bash build.sh`. The result is `build/Forge.apk`. GitHub Actions also builds on push or manual dispatch, runs browser checks and starts the app on an API 35 emulator. For daily use download Forge.apk from [Releases](https://github.com/Sagardas97/forge-gym/releases/latest). Back up in Settings before switching from a differently signed preview. Android requires removing that preview before installing the release. Restore your file afterwards. Signed releases can update earlier releases directly.
 
-A clean checkout without secrets creates a preview key. For updates always reuse the original signing key, keep an offline copy and increase versionCode in AndroidManifest.xml. A fresh signing key cannot update an existing install.
+Push builds without secrets are labeled Forge-Preview. Manual Actions builds require the original key by default and fail if unavailable. Forge-Release builds verify the pinned certificate in verify-release.sh. Use REQUIRE_RELEASE=1 bash build.sh to enforce the same check locally. A clean checkout without secrets creates a preview key by default. For updates always reuse the original signing key, keep an offline copy and increase versionCode in AndroidManifest.xml. A fresh signing key cannot update an existing install.
 
 - Local release builds read `private/forge.p12` and `private/release.pass` (single line, same key and store password).
 - On main, Actions can use repository secrets FORGE_KEYSTORE_BASE64 (base64 PKCS12 bytes) and FORGE_KEYSTORE_PASSWORD. Only add secrets to a repository you control. Review changes to workflows and build scripts before merging.
-- For a new fork, create your own keystore using keytool. Never include it in a pull request.
+- For a new fork, create your own keystore using keytool and pin your own certificate in verify-release.sh. Never include it in a pull request.
 
 ## Contributing
 
