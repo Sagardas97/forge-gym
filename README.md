@@ -1,5 +1,7 @@
 # Forge Gym
 
+[Source available · Noncommercial](#license)
+
 An offline workout log for Android 8 and newer. Keep Android System WebView up to date. No account, analytics SDK or internet permission.
 
 <img src="docs/train.png" width="23%" alt="Routine and weekly goal"> <img src="docs/log.png" width="23%" alt="Workout in progress"> <img src="docs/guide.png" width="23%" alt="Exercise technique"> <img src="docs/progress.png" width="23%" alt="Weekly progress chart">
@@ -39,4 +41,14 @@ Serve assets on localhost for development. Run `pip install playwright`, `python
 
 ## Credits
 
-Project code uses the MIT license. Exercise instructions and demonstration photos are adapted from [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) under the Unlicense. Barlow Condensed is distributed with its [OFL](assets/OFL.txt). The [gym photograph](https://images.unsplash.com/photo-1517836357463-d25dfeac3438) is covered by the [Unsplash License](https://unsplash.com/license).
+Exercise instructions and demonstration photos are adapted from [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) under the Unlicense. Barlow Condensed is distributed with its [OFL](assets/OFL.txt). The [gym photograph](https://images.unsplash.com/photo-1517836357463-d25dfeac3438) is covered by the [Unsplash License](https://unsplash.com/license).
+
+## License
+
+Forge Gym is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE) starting with the commit that introduced this notice. You may use and modify the project for personal and other permitted purposes. When sharing copies, follow the license’s distribution and notice requirements.
+
+Required Notice: Copyright (c) 2026 Sagar Das
+
+For commercial use outside the license’s permissions, contact [Sagardas97](https://github.com/Sagardas97) for a separate license. No trademark rights are granted. Please use distinct branding for forks and do not imply official endorsement.
+
+The [previous revision](https://github.com/Sagardas97/forge-gym/tree/eca7a39b73e296782e28c8e3a6337178603ec471) and earlier material published under MIT remain available under the [original MIT terms](licenses/MIT-legacy.txt). Third-party code, fonts, images and other assets retain their respective licenses.
