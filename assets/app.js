@@ -62,32 +62,19 @@ function go(p) {
   scrollTo(0, 0);
 }
 function draw() {
+  document.body.classList.toggle("light", localStorage.light === "1");
   $("#date").textContent = dateOf(Date.now());
-  $("nav").innerHTML = ["Train", "History", "Body", "Data"]
-    .map((t, i) => btn(t, `go(${i})`, page === i ? "on" : ""))
+  $("nav").innerHTML = ["Train", "History", "Progress", "Body", "Settings"]
+    .map((t, i) => btn(icon(i) + t, `go(${i})`, page === i ? "on" : ""))
     .join("");
-  $("main").innerHTML = [home, historyView, bodyView, dataView][page]();
+  $("main").innerHTML = [
+    dashboard,
+    historyView,
+    progress,
+    bodyView,
+    preferences,
+  ][page]();
   tick();
-}
-function home() {
-  if (db.active) return session();
-  let d = db.day,
-    list = current();
-  return `<div class="row days">${db.names.map((_, i) => btn("Day " + (i + 1), `db.day=${i};save();draw()`, i === d ? "on" : "")).join("")}</div>
- <article><svg width="200" height="260" fill="none" stroke="#abcF43">${Array.from({ length: 25 }, (_, i) => `<ellipse cx="116" cy="125" rx="${16 + i * 3}" ry="${50 + i * 4}" transform="rotate(${i * 3} 116 125)"/>`).join("")}</svg>
- <em>DAY 0${d + 1} / 05</em><h1>${esc(db.names[d])}</h1><div>${list.length} activities · ${list.reduce((n, e) => n + (e.type ? 0 : e.n), 0)} working sets</div>
- ${btn("Start workout　↗", "start()")}</article>
- ${row("<h2>Routine</h2>", btn("Rename day", "renameDay()", "link"))}
- ${list.map((e, i) => `<section class=row><span class=num>0${i + 1}</span><div class=grow><h3>${esc(e.name)}</h3><small>${e.type ? types[e.type] + " · " : ""}${e.n} × ${e.r} ${units(e)[0]}${e.rest ? " · " + e.rest + "s rest" : ""}</small></div>${btn("Edit", `edit(${i})`)}</section>`).join("")}
- ${btn("＋ Add exercise, warm-up or cardio", "edit()", "go")}`;
-}
-function renameDay() {
-  let n = prompt("Day name", db.names[db.day])?.trim();
-  if (n) {
-    db.names[db.day] = n;
-    save();
-    draw();
-  }
 }
 function entry(e) {
   return {
@@ -136,6 +123,7 @@ function start() {
   go(0);
 }
 function tick() {
+  updateClocks();
   let w = db.active,
     t = $("#timer");
   if ($("#elapsed") && w) $("#elapsed").textContent = clock(elapsed(w.start));
@@ -148,22 +136,19 @@ setInterval(tick, 1000);
 function session() {
   let w = db.active;
   return (
-    row(
-      `<h2>${esc(w.name)} · <b id=elapsed></b></h2>`,
-      btn("Finish", "finish()", "on"),
-    ) +
+    workoutHeader(w) +
     w.list
       .map((e, i) => {
         let last = db.history
           .flatMap((h) => h.list)
           .find((x) => x.name === e.name && x.type === e.type);
-        return `<section><small>${types[e.type]} · ${e.rest}s rest</small><h2>${esc(e.name)}</h2>${last ? `<p>Last time · ${summary(last)}</p>` : ""}
+        return `<section><div class=row>${thumb(e)}<div class=grow><h3>${esc(e.name)}</h3><small>${types[e.type]}${e.rest ? " · " + e.rest + "s rest" : ""}</small></div>${guideId(e) >= 0 ? btn("Guide", `guide(${guideId(e)})`, "link") : ""}</div>${timerControls(e, i)}${coach(e, i)}${last ? `<p>Last time · ${summary(last)}</p>` : ""}
  <small class=line><span>#</span><span>${units(e)[0]}</span><span>${units(e)[1]}</span><span>Done</span></small>
- ${e.sets.map((s, j) => `<div class=line>${j + 1}${["a", "b"].map((k) => `<input aria-label="${units(e)[k]}" type=number min=0 step=any value="${s[k] ?? ""}" ${s.done ? "disabled" : ""} oninput="db.active.list[${i}].sets[${j}].${k}=this.value===''?null:+this.value;save()">`).join("")}${btn("✓", `toggleSet(${i},${j})`, s.done ? "on" : "")}</div>`).join("")}
+ ${e.sets.map((s, j) => `<div class="line ${s.done ? "checked" : ""}">${j + 1}${["a", "b"].map((k) => `<input aria-label="${units(e)[k === "a" ? 0 : 1]}" onfocus="this.select()" type=number min=0 step=any value="${s[k] ?? ""}" ${s.done ? "disabled" : ""} oninput="db.active.list[${i}].sets[${j}].${k}=this.value===''?null:+this.value;save()">`).join("")}${btn("✓", `toggleSet(${i},${j})`, s.done ? "on" : "")}</div>`).join("")}
  ${btn("＋ Set", `db.active.list[${i}].sets.push({a:${e.r},b:0,done:false});save();draw()`, "link")}</section>`;
       })
       .join("") +
-    btn("＋ Add activity", "edit()") +
+    btn("＋ Add activity", "browse()") +
     `<label>Session notes<input value="${esc(w.note)}" oninput="db.active.note=this.value;save()"></label>` +
     btn("Finish workout", "finish()", "go") +
     btn(
@@ -181,6 +166,12 @@ function toggleSet(i, j) {
     return alert("Check reps or minutes and load or distance");
   s.b = s.b || 0;
   s.done = !s.done;
+  if (w.timer?.i === i && w.timer.j === j) delete w.timer;
+  if (s.done && !e.type) {
+    for (let next of e.sets.slice(j + 1))
+      if (!next.done && !next.b) next.b = s.b;
+  }
+  if (s.done && window.Device) Device.tap();
   w.until = s.done && e.rest ? Date.now() + 1000 * e.rest : 0;
   save();
   draw();
@@ -192,11 +183,13 @@ function finish() {
       .filter((e) => e.sets.length);
   if (!list.length) return alert("Check a completed set first");
   if (!confirm("Save only checked sets and finish?")) return;
+  delete w.timer;
   db.history.unshift({ ...w, list, duration: elapsed(w.start), until: 0 });
   db.active = null;
   db.day = (db.day + 1) % 5;
   save();
   go(1);
+  recap();
 }
 
 function summary(e) {
@@ -233,7 +226,7 @@ function historyView() {
         ) => `<details ${i ? "" : "open"}><summary>${esc(h.name)} · ${dateOf(h.start)}</summary>
  <p>${clock(h.duration)} elapsed · ${+h.list.reduce((v, e) => v + (e.type ? 0 : e.sets.reduce((a, s) => a + s.a * s.b, 0)), 0).toFixed(1)} kg volume</p>
  ${h.list.map((e) => `<h3>${esc(e.name)} · ${types[e.type]}</h3><p>${summary(e)}</p>`).join("")}
- <p>${esc(h.note)}</p>${removeBtn("history", i)}</details>`,
+ <p>${esc(h.note)}</p>${row(btn("Edit workout", `editRecord(${i})`), removeBtn("history", i))}</details>`,
       )
       .join("") ||
       "<section>Finish a workout to see your sets and personal bests here.</section>")
@@ -242,7 +235,7 @@ function historyView() {
 function bodyView() {
   let weights = db.body.map((x) => x.values[0]).filter(Boolean);
   return (
-    `<h1>Measurements</h1>${weights.length ? `<article><em>LATEST WEIGHT</em><h1>${weights[0]} kg</h1>${weights.length > 1 ? `${+(weights[0] - weights[1]).toFixed(2)} kg since previous weigh-in` : ""}</article>` : ""}
+    `<h1>Measurements</h1><section><select aria-label="Trend" onchange="$('#trend').innerHTML=bodyChart(+this.value)">${fields.map((f, i) => `<option value=${i}>${f}</option>`).join("")}</select><div id=trend>${bodyChart()}</div></section>${weights.length ? `<article><em>LATEST WEIGHT</em><h1>${weights[0]} kg</h1>${weights.length > 1 ? `${+(weights[0] - weights[1]).toFixed(2)} kg since previous weigh-in` : ""}</article>` : ""}
  <form onsubmit="measure(event)"><section>${fields.map((f) => `<label class=row>${f}<input style="width:45%" type=number min=0.01 step=any max=2000></label>`).join("")}
  <button class=go>Save measurements</button></section></form>` +
     db.body
@@ -255,18 +248,13 @@ function bodyView() {
 }
 function measure(ev) {
   ev.preventDefault();
-  let values = [...document.querySelectorAll("form input")].map(
+  let values = [...ev.currentTarget.querySelectorAll("input")].map(
     (el) => +el.value || null,
   );
   if (!values.some(Boolean)) return alert("Enter at least one measurement");
   db.body.unshift({ time: Date.now(), values });
   save();
-  go(2);
-}
-function dataView() {
-  return `<h1>Your data</h1><section><h2>Backup & restore</h2><p>Records stay on this device. Save a private copy before uninstalling or changing phones. Files are unencrypted.</p>
- ${btn("Save full backup", "download(false)", "go")}${btn("Restore from file", "window.Device?Device.open():$('#file').click()")}</section>
- <section><h2>Spreadsheet</h2><p>Completed sets, notes and body measurements.</p>${btn("Export CSV", "download(true)")}</section>`;
+  go(3);
 }
 function csvText() {
   let rows = [
@@ -324,8 +312,8 @@ function csvText() {
     )
     .join("\r\n");
 }
-function download(csv) {
-  let data = csv ? csvText() : JSON.stringify(db);
+function download(csv, encrypted) {
+  let data = csv ? csvText() : encrypted;
   if (window.Device) return Device.save(data, csv);
   let a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([data]));
@@ -335,6 +323,7 @@ function download(csv) {
 function restore(raw) {
   try {
     let x = JSON.parse(raw);
+    if (x.forgeEncrypted === 1) return passwordSheet(x);
     const num = (n) => Number.isFinite(n) && Math.abs(n) < 1e15,
       str = (s) => typeof s === "string",
       arr = (a, f) => Array.isArray(a) && a.every(f);
@@ -379,6 +368,18 @@ function restore(raw) {
             arr(b.values, (v) => v === null || num(v)) &&
             b.values.length === fields.length,
         )
+      )
+    )
+      throw Error();
+    let timer = x.active?.timer;
+    if (
+      timer &&
+      !(
+        Number.isInteger(timer.i) &&
+        Number.isInteger(timer.j) &&
+        num(timer.ms) &&
+        num(timer.since) &&
+        x.active.list[timer.i]?.sets[timer.j]
       )
     )
       throw Error();

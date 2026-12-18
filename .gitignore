@@ -16,3 +16,10 @@ personal/
 .idea/
 .vscode/
 .DS_Store
+*.p12
+*.pfx
+*.pass
+*.b64
+*.txt.secret
+*.zip
+private/

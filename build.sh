@@ -12,8 +12,13 @@ fi
 "$bt/d8" --min-api 26 --lib "$api" --output build build/classes/fit/forge/logbook/*.class
 (cd build && zip -q raw.apk classes.dex)
 "$bt/zipalign" -f 4 build/raw.apk build/aligned.apk
-if [[ ! -f build/test.jks ]]; then
- keytool -genkeypair -keystore build/test.jks -storepass android -keypass android -alias test -keyalg RSA -validity 3650 -dname CN=Test
+if [[ -f private/forge.p12 ]]; then
+  "$bt/apksigner" sign --ks private/forge.p12 --ks-pass file:private/release.pass --out build/Forge.apk build/aligned.apk
+else
+  echo 'Preview only. Configure the release key to build installable updates.'
+  if [[ ! -f build/test.jks ]]; then
+    keytool -genkeypair -keystore build/test.jks -storepass android -keypass android -alias test -keyalg RSA -validity 3650 -dname CN=Preview
+  fi
+  "$bt/apksigner" sign --ks build/test.jks --ks-pass pass:android --out build/Forge.apk build/aligned.apk
 fi
-"$bt/apksigner" sign --ks build/test.jks --ks-pass pass:android --out build/Forge.apk build/aligned.apk
 "$bt/apksigner" verify build/Forge.apk
